@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hearth">
+<meta name="theme-color" content="#8C6A2E">
+<title>Hearth — Room-by-Room Design Guide</title>
+<style>
+  :root{
+    --bg:#FBF6EC;
+    --bg-alt:#F1E8D8;
+    --ink:#2A241E;
+    --ink-soft:#6E6355;
+    --accent:#8C6A2E;
+    --accent-dark:#6E4F1D;
+    --accent-tint:#EFE1C4;
+    --good:#4F7A55;
+    --good-tint:#DCE9DC;
+    --card:#FFFFFF;
+    --border:#E6DCC5;
+    --radius:18px;
+    --radius-sm:12px;
+    --shadow:0 4px 16px rgba(42,36,30,0.09);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    --serif: ui-serif, Georgia, "Iowan Old Style", serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1C1813;
+      --bg-alt:#26211A;
+      --ink:#F3ECDD;
+      --ink-soft:#B8AE9C;
+      --accent:#D3A45C;
+      --accent-dark:#E9C089;
+      --accent-tint:#3A2E19;
+      --good:#7FBF88;
+      --good-tint:#203324;
+      --card:#26211A;
+      --border:#3C352A;
+      --shadow:0 4px 20px rgba(0,0,0,0.35);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);}
+  body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);min-height:100vh;}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;}
+  button{font-family:inherit;}
+  #app{max-width:560px;margin:0 auto;padding:0 16px 40px;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 10px;}
+  .brand{display:flex;align-items:center;gap:9px;}
+  .brand-mark{font-size:24px;line-height:1;}
+  .brand h1{font-size:22px;letter-spacing:0.2px;}
+  .icon-btn{background:var(--card);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:var(--shadow);color:var(--ink);}
+
+  .tabs{display:flex;gap:6px;background:var(--bg-alt);padding:4px;border-radius:999px;margin-bottom:16px;}
+  .tab{flex:1;border:none;background:transparent;padding:10px 8px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--ink-soft);}
+  .tab.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow);}
+
+  .roompills{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:none;}
+  .roompills::-webkit-scrollbar{display:none;}
+  .roompill{flex:0 0 auto;border:1px solid var(--border);background:var(--card);color:var(--ink-soft);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;white-space:nowrap;}
+  .roompill.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+
+  .room-photo{width:100%;height:210px;border-radius:var(--radius);overflow:hidden;background:var(--bg-alt);margin-bottom:14px;box-shadow:var(--shadow);position:relative;}
+  .room-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-placeholder{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-soft);font-size:13px;text-align:center;padding:16px;gap:6px;}
+  .photo-placeholder .pp-icon{font-size:26px;}
+  .photo-placeholder code{background:var(--bg);padding:2px 6px;border-radius:6px;font-size:12px;}
+
+  .section-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;}
+  .section-title{font-size:11.5px;text-transform:uppercase;letter-spacing:0.8px;color:var(--ink-soft);margin-bottom:10px;font-weight:700;}
+  .room-name{font-size:20px;margin-bottom:4px;}
+  .room-sub{font-size:13px;color:var(--ink-soft);margin-bottom:14px;}
+  .existing-list{margin:0;padding-left:18px;font-size:14px;line-height:1.7;}
+  .style-text{font-size:14.5px;line-height:1.65;}
+
+  .palette-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .swatch{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;}
+  .swatch-color{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);box-shadow:var(--shadow);}
+  .swatch-label{font-size:10.5px;color:var(--ink-soft);text-align:center;line-height:1.2;}
+
+  .item-row{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);}
+  .item-row:last-child{border-bottom:none;}
+  .item-check{width:22px;height:22px;border-radius:7px;border:2px solid var(--border);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--card);margin-top:1px;}
+  .item-check.checked{background:var(--good);border-color:var(--good);}
+  .item-text{flex:1;}
+  .item-name{font-size:14.5px;font-weight:700;}
+  .item-detail{font-size:13px;color:var(--ink-soft);margin-top:2px;line-height:1.5;}
+  .item-row.checked .item-name{text-decoration:line-through;color:var(--ink-soft);}
+
+  .shop-room-group{margin-bottom:20px;}
+  .shop-room-group h3{font-size:15px;margin-bottom:6px;}
+  .shop-progress{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
+
+  .sheet-backdrop{position:fixed;inset:0;background:rgba(30,25,18,0.45);display:flex;align-items:flex-end;z-index:50;}
+  .sheet-backdrop[hidden]{display:none;}
+  .sheet{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto;}
+  .sheet-handle{width:38px;height:5px;background:var(--border);border-radius:4px;margin:6px auto 14px;}
+  .sheet h3{font-size:18px;margin-bottom:10px;}
+  .sheet p{font-size:14.5px;line-height:1.65;margin:0 0 12px;}
+  .sheet ul{font-size:14.5px;line-height:1.7;padding-left:18px;margin:0 0 12px;}
+  .sheet-close{width:100%;margin-top:6px;background:var(--ink);color:var(--bg);border:none;padding:13px;border-radius:999px;font-weight:700;font-size:15px;}
+
+  .footer-link{display:block;text-align:center;margin-top:22px;font-size:13px;color:var(--ink-soft);background:none;border:none;width:100%;text-decoration:underline;}
+  .clear-btn{background:none;border:none;color:var(--accent-dark);font-size:13px;font-weight:700;}
+  .shop-actions{display:flex;justify-content:flex-end;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div class="brand"><span class="brand-mark">🏡</span><h1>Hearth</h1></div>
+    <button class="icon-btn" id="principlesBtn" aria-label="Whole-house style guide">✦</button>
+  </div>
+
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" data-tab="rooms">Rooms</button>
+    <button class="tab" data-tab="shopping">Full Checklist</button>
+  </div>
+
+  <section id="roomsView">
+    <div class="roompills" id="roomPills"></div>
+    <div class="room-photo" id="roomPhotoWrap"></div>
+    <div class="section-card">
+      <div class="room-name" id="roomName"></div>
+      <div class="room-sub" id="roomSub"></div>
+      <div class="section-title">What's Already There</div>
+      <ul class="existing-list" id="existingList"></ul>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Style Direction</div>
+      <div class="style-text" id="styleText"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Suggested Palette</div>
+      <div class="palette-row" id="paletteRow"></div>
+    </div>
+    <div class="section-card">
+      <div class="section-title">Furniture &amp; Decor to Source</div>
+      <div id="itemList"></div>
+    </div>
+  </section>
+
+  <section id="shoppingView" hidden>
+    <div class="shop-actions"><button class="clear-btn" id="clearChecks">Clear all checks</button></div>
+    <div id="fullChecklist"></div>
+  </section>
+
+  <button class="footer-link" id="installLink">📲 How to add Hearth to your Home Screen</button>
+</div>
+
+<div class="sheet-backdrop" id="principlesBackdrop" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Whole-House Design Thread</h3>
+    <p>Your home already leans warm &amp; traditional — dark walnut floors, stone fireplaces, raised-panel millwork, and a couple of bold statement wallpapers. These threads carry that feeling through every room at a designer level:</p>
+    <ul>
+      <li><b>Warm wood tones</b> — walnut, mahogany, and cognac leather repeated room to room so furniture feels collected, not matched.</li>
+      <li><b>Brass &amp; bronze metals</b> — lighting, hardware, and picture lights in warm metal only (no chrome/nickel) for a cohesive high-end feel.</li>
+      <li><b>One statement per room</b> — the dining wallpaper and the cloud mural already are the "hero" moments; keep furniture in those rooms quieter so the walls lead.</li>
+      <li><b>Traditional silhouettes</b> — rolled arms, turned legs, tufting, and panel details rather than anything sleek/modern.</li>
+      <li><b>Layered traditional textiles</b> — wool, velvet, linen, and a mix of solid + subtle pattern (plaid, ticking, block print) rather than large graphic prints.</li>
+      <li><b>Jewel &amp; earth accent colors</b> — forest green, navy, rust, and gold recur as accents against the neutral wood/cream base.</li>
+    </ul>
+    <button class="sheet-close" id="principlesClose">Close</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="installBackdrop" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3>Add to Home Screen</h3>
+    <p style="font-size:14px;line-height:1.7;">
+      1. Open this page in <b>Safari</b> on your iPhone.<br>
+      2. Tap the <b>Share</b> icon in the toolbar.<br>
+      3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.<br><br>
+      To see your real room photos in the app, upload your photos to a <code>photos</code> folder next to this file in your GitHub repo, using the filenames shown on each room page.
+    </p>
+    <button class="sheet-close" id="installClose">Got it</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ROOMS = [
+    {
+      id:"living-room", name:"Living Room", sub:"Front room · stone fireplace",
+      photo:"photos/living-room.jpg",
+      existing:[
+        "Stacked stone fireplace, no mantel shelf",
+        "Wood built-ins flanking the fireplace (open shelving + cabinet storage)",
+        "Sage/olive green walls",
+        "Wood wainscoting under the window",
+        "Dark walnut-toned hardwood floors"
+      ],
+      style:"This room already leans warm &amp; traditional — build a classic fireside seating group in rich, tailored materials so the stone and wood millwork read as the backdrop for a proper sitting room, not a leftover space.",
+      palette:[{n:"Sage (existing wall)",h:"#8A9A7B"},{n:"Cognac leather",h:"#A45A2A"},{n:"Cream",h:"#F3EEE1"},{n:"Brass",h:"#B08D57"},{n:"Walnut",h:"#5C4030"}],
+      items:[
+        {n:"Roll-arm sofa", d:"Cognac leather or deep bottle-green boucle, facing the fireplace."},
+        {n:"Pair of wingback or barrel chairs", d:"Solid or subtle plaid wool to complete the conversation grouping."},
+        {n:"Traditional area rug", d:"Hand-knotted Oushak/Persian-style in rust, gold and navy tones."},
+        {n:"Carved wood coffee table", d:"Or a traditional trunk-style table in a tone matching the built-ins."},
+        {n:"Pair of brass floor lamps", d:"Linen shades, flanking the fireplace for warm evening light."},
+        {n:"Tailored floor-length drapery", d:"Heavier linen or velvet in gold or deep green, layered over the existing wainscot."},
+        {n:"Curated shelf styling", d:"Leather-bound books, brass objects, 2-3 art pieces on the open built-in shelving."},
+        {n:"Over-the-fireplace art", d:"One substantial framed landscape or abstract, sized to the stone width."}
+      ]
+    },
+    {
+      id:"master-bedroom", name:"Primary Bedroom", sub:"Empty · fireplace · 3 windows",
+      photo:"photos/master-bedroom.jpg",
+      existing:[
+        "Warm mustard/gold walls",
+        "Wall-to-wall carpet",
+        "Cast-stone fireplace mantel",
+        "Three windows, generous natural light",
+        "Crown molding throughout"
+      ],
+      style:"A large, light-filled room with its own fireplace — treat it like a suite. Anchor the bed first, then carve out a small fireside sitting nook so the second fireplace actually gets used.",
+      palette:[{n:"Gold (existing wall)",h:"#C9A227"},{n:"Oatmeal",h:"#EDE6D6"},{n:"Deep navy accent",h:"#1F2A44"},{n:"Brass",h:"#B08D57"}],
+      items:[
+        {n:"Upholstered king bed", d:"Tufted or channel-back headboard in oatmeal or navy velvet for contrast against the gold walls."},
+        {n:"Pair of wood nightstands", d:"Mahogany or walnut tone, brass hardware, urn-style lamps on top."},
+        {n:"Bench or settee", d:"Foot-of-bed piece in a textured complementary fabric."},
+        {n:"Two slipper chairs + round accent table", d:"Small seating nook near the fireplace for a private sitting area."},
+        {n:"Large area rug (10x14)", d:"Traditional pattern layered over the existing carpet to define the bed zone."},
+        {n:"Floor-length drapery, all 3 windows", d:"Warm cream or soft gold silk-blend, plus simple woven wood shades."},
+        {n:"Matching dresser or armoire", d:"Same wood tone as the nightstands for additional storage."}
+      ]
+    },
+    {
+      id:"guest-a", name:"Guest Bedroom — Cream", sub:"Simple neutral palette",
+      photo:"photos/guest-bedroom-a.jpg",
+      existing:["Cream walls","Patterned roman shade","Ceiling fan","Wood floors","Compact footprint"],
+      style:"The quietest room in the house — use it as the palette-cleanser bedroom with warm wood furniture and a cozy layered bed, so it still feels intentional rather than unfinished.",
+      palette:[{n:"Cream (existing)",h:"#EDE7DA"},{n:"Rust accent",h:"#B5502A"},{n:"Forest green throw",h:"#3F5138"},{n:"Mahogany",h:"#5A2E22"}],
+      items:[
+        {n:"Wood sleigh or four-poster bed", d:"Warm cherry or mahogany tone to match the home's other wood furniture."},
+        {n:"Layered neutral bedding", d:"Ivory linen duvet with a rust or forest-green wool throw folded at the foot."},
+        {n:"Small writing desk or bench", d:"Placed under the window given the room's cozier scale."},
+        {n:"Pair of table lamps", d:"Fabric drum shades on simple wood or brass bases."}
+      ]
+    },
+    {
+      id:"guest-b", name:"Guest Bedroom — Hunter Green", sub:"Two-tone walls with chair rail",
+      photo:"photos/guest-bedroom-b.jpg",
+      existing:["Hunter green upper walls","Greige lower walls with chair rail","Patterned roman shade","Ceiling fan","Wood floors"],
+      style:"The two-tone wall treatment is already a classic traditional move — furnish around it rather than adding more pattern.",
+      palette:[{n:"Hunter green (existing)",h:"#2F4A38"},{n:"Greige (existing)",h:"#C9C2B4"},{n:"Cream bedding",h:"#F2ECDD"},{n:"Brass",h:"#B08D57"}],
+      items:[
+        {n:"Dark wood panel or sleigh bed", d:"Anchored on the long wall, bedding in cream and gold to contrast the green."},
+        {n:"Pair of brass sconces", d:"Flanking the bed instead of table lamps, to keep nightstand surfaces clear."},
+        {n:"Traditional plaid accent pillow", d:"Ties directly to the hunter green wall color."},
+        {n:"Simple wood nightstands", d:"Kept low-profile since the sconces provide the lighting."}
+      ]
+    },
+    {
+      id:"guest-c", name:"Bedroom/Study — Cloud Mural", sub:"Statement wallpaper + built-in desk",
+      photo:"photos/guest-bedroom-c.jpg",
+      existing:["Cloud mural accent wallpaper","White built-in cabinetry with desk nook","Window seat area","Ceiling fan","Wood floors"],
+      style:"The mural is the star here — keep everything else light, quiet, and mostly white/cream so the wallpaper leads and the room still reads high-end rather than busy.",
+      palette:[{n:"Cloud gray-blue (existing)",h:"#8B97A3"},{n:"White",h:"#F5F3EE"},{n:"Soft blue accent",h:"#A9B7C0"}],
+      items:[
+        {n:"Upholstered daybed with bolsters", d:"Placed against the mural wall for a lounge-like feel rather than a standard bed."},
+        {n:"Simple wood or upholstered desk chair", d:"Uses the existing built-in desk as a work or vanity nook."},
+        {n:"Light, unlined linen curtains", d:"Keeps the window airy without competing with the mural."},
+        {n:"Minimal brass hardware pulls", d:"Small upgrade to the built-in cabinetry for a finished look."}
+      ]
+    },
+    {
+      id:"guest-d", name:"Bedroom/Study — Navy Wainscot", sub:"Navy walls, white paneling",
+      photo:"photos/guest-bedroom-d.jpg",
+      existing:["Navy upper walls","White wainscoting","Patterned roman shade","Ceiling fan","Wood floors"],
+      style:"A classic navy-and-white combination — treat it as a study-meets-guest-room with tailored, slightly nautical-adjacent traditional furniture.",
+      palette:[{n:"Navy (existing)",h:"#1F2E44"},{n:"White (existing)",h:"#F5F3EE"},{n:"Brass",h:"#B08D57"}],
+      items:[
+        {n:"Tailored wood daybed or standard bed", d:"Ticking-stripe or block-print bedding to pick up the navy wall."},
+        {n:"Brass picture lights", d:"Mounted above the wainscot line for a gallery-style touch."},
+        {n:"Wood bookcase or bedside shelf", d:"Warm wood tone to balance the cool navy."},
+        {n:"Woven wood or linen roman shade", d:"Can stay as-is or refresh in a matching stripe/print."}
+      ]
+    },
+    {
+      id:"kitchen", name:"Kitchen", sub:"Already high-end — style, don't replace",
+      photo:"photos/kitchen.jpg",
+      existing:["White raised-panel cabinetry","Coffered ceiling","Subway tile backsplash","Professional-style range + hood","Wood-toned island with stainless top","Bronze pendant lighting"],
+      style:"This kitchen is already fully finished at a designer level — the work here is layering in warm, lived-in styling rather than replacing anything.",
+      palette:[{n:"White cabinetry (existing)",h:"#F3EFE6"},{n:"Brushed steel (existing)",h:"#9AA0A6"},{n:"Walnut island (existing)",h:"#6B4226"}],
+      items:[
+        {n:"Woven or leather-strap counter stools", d:"Warm tone at the island to pick up the wood finish."},
+        {n:"Vintage-style runner rug", d:"In the walkway by the sink/range, rust/cream/navy tones."},
+        {n:"Open-counter styling", d:"Wood cutting board, ceramic utensil crock, fresh greenery in a brass vase."},
+        {n:"Café curtain at the sink window", d:"Optional — simple linen, keeps the light while softening the window."}
+      ]
+    },
+    {
+      id:"dining-room", name:"Dining Room", sub:"Bold red statement wallpaper",
+      photo:"photos/dining-room.jpg",
+      existing:["Bold red bird/floral wallpaper","Black wrought-iron chandelier","Dark wood floors","Tray ceiling with crown molding","French doors to patio"],
+      style:"The wallpaper is already a high-end statement — choose furniture that supports it rather than competes, keeping upholstery solid and dark.",
+      palette:[{n:"Red wallpaper (existing)",h:"#B23A2E"},{n:"Black iron (existing)",h:"#1B1B1B"},{n:"Dark wood floor (existing)",h:"#4A2F22"},{n:"Cream trim",h:"#F3EEE1"}],
+      items:[
+        {n:"Dark wood pedestal or trestle table", d:"Mahogany or espresso-stained oak, seats 8-10."},
+        {n:"Upholstered dining chairs, solid color", d:"Navy, bottle green, or black — avoid pattern so the wallpaper stays the focal point."},
+        {n:"Large sisal or jute rug", d:"Neutral tone under the table to ground the space."},
+        {n:"Dark wood sideboard/buffet", d:"Along the wall opposite the windows, topped with brass candlesticks or a mirror."},
+        {n:"Simple linen door panels", d:"Black or cream, kept mostly open at the French doors to preserve the garden view."}
+      ]
+    },
+    {
+      id:"man-cave", name:"Man Cave", sub:"Navy built-ins + wet bar area",
+      photo:"photos/man-cave.jpg",
+      existing:["Extensive navy built-in cabinetry, upper + lower","Marble-look countertop workspace","Ceiling fan","French doors with transom windows","Existing storage for games/chips"],
+      style:"Lean into a classic gentleman's-lounge/den direction — leather, brass, and a felt-top table pair naturally with the navy cabinetry already in place.",
+      palette:[{n:"Navy cabinetry (existing)",h:"#1B2A44"},{n:"Cognac leather",h:"#A45A2A"},{n:"Brass",h:"#B08D57"},{n:"Cream marble (existing)",h:"#EDE9DF"}],
+      items:[
+        {n:"Tufted leather chesterfield or club chairs", d:"Cognac or oxblood leather to contrast the navy cabinetry."},
+        {n:"Felt-top card/poker table", d:"Wood trim, functional centerpiece that echoes the built-in game storage."},
+        {n:"Bold traditional rug", d:"Tartan, herringbone wool, or Persian-style pattern underfoot."},
+        {n:"Brass + leather accents", d:"Leather bar cart, upgraded cabinet hardware, brass picture lights over the uppers."},
+        {n:"Statement light fixture", d:"Small brass/bronze chandelier or pendant paired with the existing fan for ambiance."}
+      ]
+    }
+  ];
+
+  var STORAGE_KEY = "hearthState_v1";
+  var state = null;
+
+  function defaultState(){
+    return { activeTab:"rooms", activeRoom: ROOMS[0].id, checked:{} };
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var d = defaultState();
+      return Object.assign(d, parsed, {checked: parsed.checked || {}});
+    }catch(e){ return defaultState(); }
+  }
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function getRoom(id){
+    for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].id===id) return ROOMS[i]; }
+    return ROOMS[0];
+  }
+
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function renderRoomPills(){
+    var wrap = document.getElementById("roomPills");
+    wrap.innerHTML = "";
+    ROOMS.forEach(function(r){
+      var b = el("button","roompill"+(r.id===state.activeRoom?" active":""), r.name);
+      b.addEventListener("click", function(){ state.activeRoom = r.id; saveState(); renderRoomView(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function itemKey(roomId, idx){ return roomId+"|"+idx; }
+
+  function renderRoomView(){
+    var room = getRoom(state.activeRoom);
+
+    var photoWrap = document.getElementById("roomPhotoWrap");
+    photoWrap.innerHTML = '<img src="'+room.photo+'" alt="'+room.name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+      '<div class="photo-placeholder"><span class="pp-icon">🖼️</span>Add your photo as<br><code>'+room.photo+'</code></div>';
+
+    document.getElementById("roomName").textContent = room.name;
+    document.getElementById("roomSub").textContent = room.sub;
+
+    var exList = document.getElementById("existingList");
+    exList.innerHTML = "";
+    room.existing.forEach(function(x){ exList.appendChild(el("li", null, x)); });
+
+    document.getElementById("styleText").innerHTML = room.style;
+
+    var paletteRow = document.getElementById("paletteRow");
+    paletteRow.innerHTML = "";
+    room.palette.forEach(function(p){
+      var sw = el("div","swatch");
+      sw.innerHTML = '<div class="swatch-color" style="background:'+p.h+'"></div><div class="swatch-label">'+p.n+'</div>';
+      paletteRow.appendChild(sw);
+    });
+
+    var itemList = document.getElementById("itemList");
+    itemList.innerHTML = "";
+    room.items.forEach(function(item, idx){
+      var key = itemKey(room.id, idx);
+      var isChecked = !!state.checked[key];
+      var row = el("div","item-row"+(isChecked?" checked":""));
+      row.innerHTML =
+        '<div class="item-check'+(isChecked?" checked":"")+'">'+(isChecked?"✓":"")+'</div>' +
+        '<div class="item-text"><div class="item-name">'+item.n+'</div><div class="item-detail">'+item.d+'</div></div>';
+      row.addEventListener("click", function(){
+        state.checked[key] = !state.checked[key];
+        saveState();
+        renderRoomView();
+      });
+      itemList.appendChild(row);
+    });
+  }
+
+  function renderFullChecklist(){
+    var wrap = document.getElementById("fullChecklist");
+    wrap.innerHTML = "";
+    ROOMS.forEach(function(room){
+      var group = el("div","shop-room-group");
+      var total = room.items.length;
+      var done = 0;
+      room.items.forEach(function(item, idx){ if(state.checked[itemKey(room.id, idx)]) done++; });
+      group.appendChild(el("h3", null, room.name));
+      group.appendChild(el("div","shop-progress", done+" of "+total+" sourced"));
+      room.items.forEach(function(item, idx){
+        var key = itemKey(room.id, idx);
+        var isChecked = !!state.checked[key];
+        var row = el("div","item-row"+(isChecked?" checked":""));
+        row.innerHTML =
+          '<div class="item-check'+(isChecked?" checked":"")+'">'+(isChecked?"✓":"")+'</div>' +
+          '<div class="item-text"><div class="item-name">'+item.n+'</div><div class="item-detail">'+item.d+'</div></div>';
+        row.addEventListener("click", function(){
+          state.checked[key] = !state.checked[key];
+          saveState();
+          renderFullChecklist();
+        });
+        group.appendChild(row);
+      });
+      wrap.appendChild(group);
+    });
+  }
+
+  function switchTab(tab){
+    state.activeTab = tab;
+    saveState();
+    document.querySelectorAll("#mainTabs .tab").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-tab")===tab);
+    });
+    document.getElementById("roomsView").hidden = tab !== "rooms";
+    document.getElementById("shoppingView").hidden = tab !== "shopping";
+    if(tab === "shopping") renderFullChecklist();
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    state = loadState();
+
+    document.querySelectorAll("#mainTabs .tab").forEach(function(b){
+      b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+    });
+
+    document.getElementById("principlesBtn").addEventListener("click", function(){
+      document.getElementById("principlesBackdrop").removeAttribute("hidden");
+    });
+    document.getElementById("principlesClose").addEventListener("click", function(){
+      document.getElementById("principlesBackdrop").setAttribute("hidden","");
+    });
+    document.getElementById("principlesBackdrop").addEventListener("click", function(e){
+      if(e.target === this) this.setAttribute("hidden","");
+    });
+
+    document.getElementById("installLink").addEventListener("click", function(){
+      document.getElementById("installBackdrop").removeAttribute("hidden");
+    });
+    document.getElementById("installClose").addEventListener("click", function(){
+      document.getElementById("installBackdrop").setAttribute("hidden","");
+    });
+    document.getElementById("installBackdrop").addEventListener("click", function(e){
+      if(e.target === this) this.setAttribute("hidden","");
+    });
+
+    document.getElementById("clearChecks").addEventListener("click", function(){
+      state.checked = {}; saveState(); renderFullChecklist();
+    });
+
+    renderRoomPills();
+    switchTab(state.activeTab);
+    renderRoomView();
+  });
+})();
+</script>
+</body>
+</html>
